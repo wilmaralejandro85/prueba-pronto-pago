@@ -56,18 +56,30 @@ public sealed class DisbursementWorker : BackgroundService
         await using (var tx = (SqlTransaction)await conn.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct))
         {
             var claimCmd = new SqlCommand("""
-                ;WITH cte AS (
-                    SELECT TOP (5) id, payer_id, total_net_amount, payment_reference
-                    FROM dbo.negotiations WITH (UPDLOCK, ROWLOCK, READPAST)
-                    WHERE status = 'CONFIRMED'
-                    ORDER BY created_at
-                )
-                UPDATE cte
-                SET status = 'DISBURSING',
-                    payment_reference = COALESCE(payment_reference, CONCAT('PAY-', CONVERT(NVARCHAR(36), id))),
-                    updated_at = @now
-                OUTPUT inserted.id, inserted.payer_id, inserted.total_net_amount, inserted.payment_reference;
-            """, conn, tx);
+    DECLARE @claimed TABLE (
+        id UNIQUEIDENTIFIER,
+        payer_id NVARCHAR(50),
+        total_net_amount DECIMAL(18,2),
+        payment_reference NVARCHAR(100)
+    );
+
+    ;WITH cte AS (
+        SELECT TOP (5) id, payer_id, total_net_amount, payment_reference
+        FROM dbo.negotiations WITH (UPDLOCK, ROWLOCK, READPAST)
+        WHERE status = 'CONFIRMED'
+        ORDER BY created_at
+    )
+    UPDATE n
+    SET n.status = 'DISBURSING',
+        n.payment_reference = COALESCE(n.payment_reference, CONCAT('PAY-', CONVERT(NVARCHAR(36), n.id))),
+        n.updated_at = @now
+    OUTPUT inserted.id, inserted.payer_id, inserted.total_net_amount, inserted.payment_reference
+    INTO @claimed
+    FROM dbo.negotiations n
+    INNER JOIN cte ON cte.id = n.id;
+
+    SELECT id, payer_id, total_net_amount, payment_reference FROM @claimed;
+""", conn, tx);
             claimCmd.Parameters.AddWithValue("@now", _clock.UtcNow);
 
             await using var reader = await claimCmd.ExecuteReaderAsync(ct);
