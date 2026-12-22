@@ -91,9 +91,9 @@ public sealed class QuoteNegotiationService
                 throw new InvalidOperationException($"INVOICE_ALREADY_NEGOTIATED: La factura {row.Id} ya fue negociada.");
         }
 
-       // Cálculo con InvoiceCalculator
+      // Cálculo con InvoiceCalculator
 decimal totalFace = 0m, totalDiscount = 0m, totalCommission = 0m, totalNet = 0m;
-var itemsToInsert = new List<(string Id, decimal Face, int Days, decimal Discount, decimal Commission, decimal Net)>();
+var itemsToInsert = new List<(string Id, decimal Face, int TermDays, decimal AnnualRate, decimal Discount, decimal Commission, decimal Net)>();
 
 foreach (var row in rows)
 {
@@ -103,7 +103,7 @@ foreach (var row in rows)
     totalDiscount += calc.Discount;
     totalCommission += calc.Commission;
     totalNet += calc.NetAmount;
-    itemsToInsert.Add((row.Id, row.Face, calc.TermDays, calc.Discount, calc.Commission, calc.NetAmount));
+    itemsToInsert.Add((row.Id, row.Face, calc.TermDays, calc.AnnualRate, calc.Discount, calc.Commission, calc.NetAmount));
 }
 
         var negId = Guid.NewGuid();
@@ -130,24 +130,24 @@ foreach (var row in rows)
         insertNeg.Parameters.AddWithValue("@net", totalNet);
         insertNeg.Parameters.AddWithValue("@now", now);
         await insertNeg.ExecuteNonQueryAsync(ct);
-
-        foreach (var item in itemsToInsert)
-        {
-            var insertItem = new SqlCommand("""
-                INSERT INTO dbo.negotiation_items
-                    (negotiation_id, invoice_id, face_amount, days_to_maturity, discount_amount, commission_amount, net_amount)
-                VALUES
-                    (@negId, @invId, @face, @days, @discount, @commission, @net);
-            """, conn, tx);
-            insertItem.Parameters.AddWithValue("@negId", negId);
-            insertItem.Parameters.AddWithValue("@invId", item.Id);
-            insertItem.Parameters.AddWithValue("@face", item.Face);
-            insertItem.Parameters.AddWithValue("@days", item.Days);
-            insertItem.Parameters.AddWithValue("@discount", item.Discount);
-            insertItem.Parameters.AddWithValue("@commission", item.Commission);
-            insertItem.Parameters.AddWithValue("@net", item.Net);
-            await insertItem.ExecuteNonQueryAsync(ct);
-        }
+foreach (var item in itemsToInsert)
+{
+    var insertItem = new SqlCommand("""
+        INSERT INTO dbo.negotiation_items
+            (negotiation_id, invoice_id, face_amount, term_days, annual_rate, discount, commission, net_amount)
+        VALUES
+            (@negId, @invId, @face, @termDays, @annualRate, @discount, @commission, @net);
+    """, conn, tx);
+    insertItem.Parameters.AddWithValue("@negId", negId);
+    insertItem.Parameters.AddWithValue("@invId", item.Id);
+    insertItem.Parameters.AddWithValue("@face", item.Face);
+    insertItem.Parameters.AddWithValue("@termDays", item.TermDays);
+    insertItem.Parameters.AddWithValue("@annualRate", item.AnnualRate);
+    insertItem.Parameters.AddWithValue("@discount", item.Discount);
+    insertItem.Parameters.AddWithValue("@commission", item.Commission);
+    insertItem.Parameters.AddWithValue("@net", item.Net);
+    await insertItem.ExecuteNonQueryAsync(ct);
+}
 
         var audit = new SqlCommand("""
             INSERT INTO dbo.audit_events
