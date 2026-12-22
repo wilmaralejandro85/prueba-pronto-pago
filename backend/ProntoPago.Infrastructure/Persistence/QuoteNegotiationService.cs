@@ -50,7 +50,7 @@ public sealed class QuoteNegotiationService
         var paramNames = distinctIds.Select((_, i) => $"@p{i}").ToList();
 
         var sql = $"""
-            SELECT id, payer_id, face_amount, due_date, status, active_negotiation_id
+            SELECT id, payer_id, amount, due_date, status, active_negotiation_id
             FROM dbo.invoices WITH (UPDLOCK, ROWLOCK)
             WHERE supplier_id = @supplierId
               AND id IN ({string.Join(",", paramNames)});

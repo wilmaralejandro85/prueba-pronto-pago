@@ -26,7 +26,7 @@ public sealed class InvoicesController : ControllerBase
         await conn.OpenAsync(ct);
 
         var cmd = new SqlCommand("""
-            SELECT id, payer_id, face_amount, due_date, status, active_negotiation_id
+            SELECT id, payer_id, amount, due_date, status, active_negotiation_id
             FROM dbo.invoices
             WHERE supplier_id = @supplierId
             ORDER BY due_date ASC;
