@@ -1,0 +1,21 @@
+# Secretos y variables locales
+.env
+*.env.local
+appsettings.Local.json
+appsettings.Development.json
+
+# .NET
+backend/**/bin/
+backend/**/obj/
+.vs/
+*.user
+
+# Angular / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Docker / BD local
+*.db
+*.sqlite
+data/

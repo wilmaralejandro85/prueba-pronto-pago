@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntoPago.Api", "ProntoPago.Api\ProntoPago.Api.csproj", "{32491926-AE47-4E66-9D31-76D991FDC937}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntoPago.Domain", "ProntoPago.Domain\ProntoPago.Domain.csproj", "{826D6D5E-D062-42CC-A7C8-AE44B7458553}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntoPago.Infrastructure", "ProntoPago.Infrastructure\ProntoPago.Infrastructure.csproj", "{CAF8825A-80FD-4B54-9FB0-F6DD868DCC03}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntoPago.Tests", "ProntoPago.Tests\ProntoPago.Tests.csproj", "{E404B9F5-4F75-4423-AD05-CAC6A449889A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{32491926-AE47-4E66-9D31-76D991FDC937}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{32491926-AE47-4E66-9D31-76D991FDC937}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{32491926-AE47-4E66-9D31-76D991FDC937}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{32491926-AE47-4E66-9D31-76D991FDC937}.Release|Any CPU.Build.0 = Release|Any CPU
+		{826D6D5E-D062-42CC-A7C8-AE44B7458553}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{826D6D5E-D062-42CC-A7C8-AE44B7458553}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{826D6D5E-D062-42CC-A7C8-AE44B7458553}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{826D6D5E-D062-42CC-A7C8-AE44B7458553}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CAF8825A-80FD-4B54-9FB0-F6DD868DCC03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAF8825A-80FD-4B54-9FB0-F6DD868DCC03}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAF8825A-80FD-4B54-9FB0-F6DD868DCC03}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAF8825A-80FD-4B54-9FB0-F6DD868DCC03}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E404B9F5-4F75-4423-AD05-CAC6A449889A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E404B9F5-4F75-4423-AD05-CAC6A449889A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E404B9F5-4F75-4423-AD05-CAC6A449889A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E404B9F5-4F75-4423-AD05-CAC6A449889A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
