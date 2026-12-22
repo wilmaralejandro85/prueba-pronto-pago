@@ -39,7 +39,8 @@ builder.Services.AddHostedService(sp =>
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped(sp =>
     new ConfirmNegotiationService(connectionString, sp.GetRequiredService<IClock>()));
-
+builder.Services.AddScoped(sp =>
+    new QuoteNegotiationService(connectionString, sp.GetRequiredService<IClock>()));
 // JWT
 var jwtSecret = builder.Configuration["Jwt:Secret"]
     ?? throw new InvalidOperationException("Falta Jwt:Secret.");
