@@ -4,7 +4,9 @@ using Microsoft.IdentityModel.Tokens;
 using ProntoPago.Api.Auth;
 using ProntoPago.Api.Middleware;
 using ProntoPago.Domain;
+using ProntoPago.Domain.Treasury;
 using ProntoPago.Infrastructure.Persistence;
+using ProntoPago.Infrastructure.Treasury;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,25 +14,40 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Falta ConnectionStrings:DefaultConnection.");
+
 // Reloj configurable
 var clockOptions = builder.Configuration.GetSection("Clock").Get<ClockOptions>() ?? new ClockOptions();
 builder.Services.AddSingleton(clockOptions);
 builder.Services.AddSingleton<IClock, ConfigurableClock>();
 
+// Tesorería simulada y worker asíncrono (Paso 5 / 6)
+var treasuryOptions = builder.Configuration.GetSection("Treasury").Get<TreasuryOptions>() ?? new TreasuryOptions();
+builder.Services.AddSingleton(treasuryOptions);
+builder.Services.AddSingleton<ITreasuryGateway>(_ =>
+    new SimulatedTreasuryGateway(connectionString, treasuryOptions));
+builder.Services.AddHostedService(sp =>
+    new DisbursementWorker(
+        connectionString,
+        sp.GetRequiredService<ITreasuryGateway>(),
+        treasuryOptions,
+        sp.GetRequiredService<IClock>(),
+        sp.GetRequiredService<ILogger<DisbursementWorker>>()));
+
 // Servicios de auth y negocio
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped(sp =>
-{
-    var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException("Falta ConnectionStrings:DefaultConnection.");
-    return new ConfirmNegotiationService(connStr, sp.GetRequiredService<IClock>());
-});
+    new ConfirmNegotiationService(connectionString, sp.GetRequiredService<IClock>()));
 
 // JWT
+var jwtSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("Falta Jwt:Secret.");
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-		options.MapInboundClaims = false;
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -39,8 +56,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "pronto-pago-demo",
             ValidAudience = builder.Configuration["Jwt:Audience"] ?? "pronto-pago-clients",
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
     });
 
